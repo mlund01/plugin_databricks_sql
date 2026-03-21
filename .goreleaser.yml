@@ -1,0 +1,30 @@
+version: 2
+
+project_name: plugin_databricks_sql
+
+builds:
+  - id: plugin_databricks_sql
+    binary: plugin
+    main: .
+    goos:
+      - darwin
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+
+archives:
+  - id: plugin_databricks_sql
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+release:
+  github:
+    owner: mlund01
+    name: plugin_databricks_sql
