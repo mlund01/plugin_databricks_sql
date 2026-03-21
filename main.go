@@ -24,11 +24,11 @@ var tools = map[string]*squadron.ToolInfo{
 				},
 				"catalog": {
 					Type:        squadron.TypeString,
-					Description: "The catalog to query in (optional, uses connection default if not specified)",
+					Description: "The catalog to set before running the query (optional if using fully qualified names)",
 				},
 				"schema": {
 					Type:        squadron.TypeString,
-					Description: "The schema to query in (optional, uses connection default if not specified)",
+					Description: "The schema to set before running the query (optional if using fully qualified names)",
 				},
 				"max_rows": {
 					Type:        squadron.TypeInteger,
