@@ -6,6 +6,8 @@ builds:
   - id: plugin_databricks_sql
     binary: plugin
     main: .
+    env:
+      - CGO_ENABLED=0
     goos:
       - darwin
       - linux
