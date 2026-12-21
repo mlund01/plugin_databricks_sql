@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -90,6 +91,9 @@ type DatabricksPlugin struct {
 	db *sql.DB
 }
 
+// CredentialSettings identifies configuration fields that accept workspace secrets.
+func (p *DatabricksPlugin) CredentialSettings() []string { return []string{"token"} }
+
 func (p *DatabricksPlugin) Configure(settings map[string]string) error {
 	host := settings["host"]
 	token := settings["token"]
@@ -124,7 +128,7 @@ func (p *DatabricksPlugin) Configure(settings map[string]string) error {
 	return nil
 }
 
-func (p *DatabricksPlugin) Call(toolName string, payload string) (string, error) {
+func (p *DatabricksPlugin) Call(ctx context.Context, toolName string, payload string) (string, error) {
 	p.mu.Lock()
 	db := p.db
 	p.mu.Unlock()
@@ -135,13 +139,13 @@ func (p *DatabricksPlugin) Call(toolName string, payload string) (string, error)
 
 	switch toolName {
 	case "execute_sql":
-		return p.executeSQL(db, payload)
+		return p.executeSQL(ctx, db, payload)
 	case "list_schemas":
-		return p.listSchemas(db, payload)
+		return p.listSchemas(ctx, db, payload)
 	case "list_tables":
-		return p.listTables(db, payload)
+		return p.listTables(ctx, db, payload)
 	case "describe_table":
-		return p.describeTable(db, payload)
+		return p.describeTable(ctx, db, payload)
 	default:
 		return "", fmt.Errorf("unknown tool: %s", toolName)
 	}
@@ -164,14 +168,14 @@ func (p *DatabricksPlugin) ListTools() ([]*squadron.ToolInfo, error) {
 }
 
 // useCatalogSchema runs USE CATALOG and USE SCHEMA if provided, scoped to a single call
-func (p *DatabricksPlugin) useCatalogSchema(db *sql.DB, catalog, schema string) error {
+func (p *DatabricksPlugin) useCatalogSchema(ctx context.Context, db *sql.DB, catalog, schema string) error {
 	if catalog != "" {
-		if _, err := db.Exec("USE CATALOG " + catalog); err != nil {
+		if _, err := db.ExecContext(ctx, "USE CATALOG "+catalog); err != nil {
 			return fmt.Errorf("failed to set catalog: %w", err)
 		}
 	}
 	if schema != "" {
-		if _, err := db.Exec("USE SCHEMA " + schema); err != nil {
+		if _, err := db.ExecContext(ctx, "USE SCHEMA "+schema); err != nil {
 			return fmt.Errorf("failed to set schema: %w", err)
 		}
 	}
@@ -179,7 +183,7 @@ func (p *DatabricksPlugin) useCatalogSchema(db *sql.DB, catalog, schema string) 
 }
 
 // executeSQL runs a SQL query and returns results as JSON
-func (p *DatabricksPlugin) executeSQL(db *sql.DB, payload string) (string, error) {
+func (p *DatabricksPlugin) executeSQL(ctx context.Context, db *sql.DB, payload string) (string, error) {
 	var params struct {
 		Query   string `json:"query"`
 		Catalog string `json:"catalog"`
@@ -199,7 +203,7 @@ func (p *DatabricksPlugin) executeSQL(db *sql.DB, payload string) (string, error
 		params.MaxRows = 10000
 	}
 
-	if err := p.useCatalogSchema(db, params.Catalog, params.Schema); err != nil {
+	if err := p.useCatalogSchema(ctx, db, params.Catalog, params.Schema); err != nil {
 		return "", err
 	}
 
@@ -208,7 +212,7 @@ func (p *DatabricksPlugin) executeSQL(db *sql.DB, payload string) (string, error
 	isSelect := strings.HasPrefix(trimmed, "SELECT") || strings.HasPrefix(trimmed, "SHOW") || strings.HasPrefix(trimmed, "DESCRIBE") || strings.HasPrefix(trimmed, "EXPLAIN") || strings.HasPrefix(trimmed, "WITH")
 
 	if !isSelect {
-		result, err := db.Exec(params.Query)
+		result, err := db.ExecContext(ctx, params.Query)
 		if err != nil {
 			return "", fmt.Errorf("query execution failed: %w", err)
 		}
@@ -216,7 +220,7 @@ func (p *DatabricksPlugin) executeSQL(db *sql.DB, payload string) (string, error
 		return fmt.Sprintf(`{"status": "ok", "rows_affected": %d}`, rowsAffected), nil
 	}
 
-	rows, err := db.Query(params.Query)
+	rows, err := db.QueryContext(ctx, params.Query)
 	if err != nil {
 		return "", fmt.Errorf("query execution failed: %w", err)
 	}
@@ -275,7 +279,7 @@ func (p *DatabricksPlugin) executeSQL(db *sql.DB, payload string) (string, error
 }
 
 // listSchemas returns all schemas in a catalog
-func (p *DatabricksPlugin) listSchemas(db *sql.DB, payload string) (string, error) {
+func (p *DatabricksPlugin) listSchemas(ctx context.Context, db *sql.DB, payload string) (string, error) {
 	var params struct {
 		Catalog string `json:"catalog"`
 	}
@@ -288,7 +292,7 @@ func (p *DatabricksPlugin) listSchemas(db *sql.DB, payload string) (string, erro
 		query += " IN " + params.Catalog
 	}
 
-	rows, err := db.Query(query)
+	rows, err := db.QueryContext(ctx, query)
 	if err != nil {
 		return "", fmt.Errorf("failed to list schemas: %w", err)
 	}
@@ -311,7 +315,7 @@ func (p *DatabricksPlugin) listSchemas(db *sql.DB, payload string) (string, erro
 }
 
 // listTables returns all tables in a schema
-func (p *DatabricksPlugin) listTables(db *sql.DB, payload string) (string, error) {
+func (p *DatabricksPlugin) listTables(ctx context.Context, db *sql.DB, payload string) (string, error) {
 	var params struct {
 		Catalog string `json:"catalog"`
 		Schema  string `json:"schema"`
@@ -329,7 +333,7 @@ func (p *DatabricksPlugin) listTables(db *sql.DB, payload string) (string, error
 		qualifier = params.Catalog + "." + params.Schema
 	}
 
-	rows, err := db.Query("SHOW TABLES IN " + qualifier)
+	rows, err := db.QueryContext(ctx, "SHOW TABLES IN "+qualifier)
 	if err != nil {
 		return "", fmt.Errorf("failed to list tables: %w", err)
 	}
@@ -366,7 +370,7 @@ func (p *DatabricksPlugin) listTables(db *sql.DB, payload string) (string, error
 }
 
 // describeTable returns column info for a table
-func (p *DatabricksPlugin) describeTable(db *sql.DB, payload string) (string, error) {
+func (p *DatabricksPlugin) describeTable(ctx context.Context, db *sql.DB, payload string) (string, error) {
 	var params struct {
 		Table string `json:"table"`
 	}
@@ -377,7 +381,7 @@ func (p *DatabricksPlugin) describeTable(db *sql.DB, payload string) (string, er
 		return "", fmt.Errorf("'table' is required")
 	}
 
-	rows, err := db.Query("DESCRIBE TABLE " + params.Table)
+	rows, err := db.QueryContext(ctx, "DESCRIBE TABLE "+params.Table)
 	if err != nil {
 		return "", fmt.Errorf("failed to describe table: %w", err)
 	}
