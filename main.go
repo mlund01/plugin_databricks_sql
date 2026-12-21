@@ -9,7 +9,7 @@ import (
 	"sync"
 
 	_ "github.com/databricks/databricks-sql-go"
-	"github.com/mlund01/squadron-sdk"
+	"github.com/mlund01/squadron-sdk/v2"
 )
 
 var tools = map[string]*squadron.ToolInfo{

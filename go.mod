@@ -1,11 +1,8 @@
-module github.com/mlund01/plugin_databricks_sql
+module github.com/mlund01/plugin_databricks_sql/v2
 
 go 1.25.4
 
-require (
-	github.com/databricks/databricks-sql-go v1.10.0
-	github.com/mlund01/squadron-sdk v0.0.32-0.20261221050438-dacde048980e
-)
+require github.com/databricks/databricks-sql-go v1.10.0
 
 require (
 	github.com/andybalholm/brotli v1.0.4 // indirect
@@ -37,6 +34,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/minio/asm2plan9s v0.0.0-20200509001527-cdd76441f9d8 // indirect
 	github.com/minio/c2goasm v0.0.0-20190812172519-36a3d3bbc4f3 // indirect
+	github.com/mlund01/squadron-sdk/v2 v2.0.0-20261221180058-5ed3a25e4676 // indirect
 	github.com/oklog/run v1.0.0 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.15 // indirect

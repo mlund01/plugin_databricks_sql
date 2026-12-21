@@ -99,6 +99,10 @@ github.com/mlund01/squadron-sdk v0.0.25 h1:GugCrsgbelNoaHmqku5C3LOLLlHkLWejovO41
 github.com/mlund01/squadron-sdk v0.0.25/go.mod h1:9+FpHVCYzxWPNIBux6mHgQ+Uz6Dx7hfXHO+3HORFLnw=
 github.com/mlund01/squadron-sdk v0.0.32-0.20261221050438-dacde048980e h1:IekH2akgcnUYHfY2x5IavqQycEaCwmeaE9Ywk/LTGfo=
 github.com/mlund01/squadron-sdk v0.0.32-0.20261221050438-dacde048980e/go.mod h1:pAx3fSqD4TLliuWQqawosGCk6t4waUlmj35RFGQPlhA=
+github.com/mlund01/squadron-sdk/v2 v2.0.0-20261221174632-4296d234d2ab h1:I01b5Zjr+XYxcSz42NFE3otShAvOl+hiYTNeUWQHX54=
+github.com/mlund01/squadron-sdk/v2 v2.0.0-20261221174632-4296d234d2ab/go.mod h1:r9E3QJqWDIr3ZAeHXvrp6vzXpFEKTUJj0AFrJ1kAGmQ=
+github.com/mlund01/squadron-sdk/v2 v2.0.0-20261221180058-5ed3a25e4676 h1:8Rbw/cvM03Rb2b+/j7sZNnMmEWbvw9xUXGTrSCHcARc=
+github.com/mlund01/squadron-sdk/v2 v2.0.0-20261221180058-5ed3a25e4676/go.mod h1:r9E3QJqWDIr3ZAeHXvrp6vzXpFEKTUJj0AFrJ1kAGmQ=
 github.com/oklog/run v1.0.0 h1:Ru7dDtJNOyC66gQ5dQmaCa0qIsAUFY3sFpK1Xk8igrw=
 github.com/oklog/run v1.0.0/go.mod h1:dlhp/R75TPv97u0XWUtDeV/lRKWPKSdTuV0TZvrmrQA=
 github.com/pb33f/ordered-map/v2 v2.3.1 h1:5319HDO0aw4DA4gzi+zv4FXU9UlSs3xGZ40wcP1nBjY=
